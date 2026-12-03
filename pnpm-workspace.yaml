@@ -1,0 +1,5 @@
+allowBuilds:
+  '@biomejs/biome': false
+  '@swc/core': false
+  esbuild: false
+  lefthook: false

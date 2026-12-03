@@ -4,6 +4,7 @@ import {
 	type FC,
 	type KeyboardEvent,
 	useCallback,
+	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -32,7 +33,6 @@ import {
 export { getViewBox } from "./utils";
 
 export const Odontogram: FC<OdontogramProps> = ({
-	defaultSelected = [],
 	singleSelect = false,
 	onChange,
 	className = "",
@@ -52,7 +52,21 @@ export const Odontogram: FC<OdontogramProps> = ({
 	showLabels = false,
 	layout = "circle",
 	styles,
+	defaultSelected = [],
+	selected: selectedProp,
 }) => {
+	const [internalSelected, setInternalSelected] = useState<Set<string>>(
+		() => {
+			const initial = selectedProp ?? defaultSelected;
+			if (singleSelect) {
+				const first = [...initial][0];
+				return first ? new Set([first]) : new Set<string>();
+			}
+			return new Set(initial);
+		},
+	);
+	const selected = selectedProp ?? internalSelected;
+
 	/**
 	 * Memo: tooth type lookup
 	 */
@@ -102,22 +116,16 @@ export const Odontogram: FC<OdontogramProps> = ({
 	const themeColors =
 		theme === "dark"
 			? {
-					"--dark-blue": "#aab6ff",
-					"--base-blue": "#d0d5f6",
-					"--light-blue": "#5361e6",
-				}
+				"--dark-blue": "#aab6ff",
+				"--base-blue": "#d0d5f6",
+				"--light-blue": "#5361e6",
+			}
 			: {
-					"--dark-blue": "#3e5edc",
-					"--base-blue": "#8a98be",
-					"--light-blue": "#c6ccf8",
-				};
+				"--dark-blue": "#3e5edc",
+				"--base-blue": "#8a98be",
+				"--light-blue": "#c6ccf8",
+			};
 
-	/**
-	 * State
-	 */
-	const [selected, setSelected] = useState<Set<string>>(
-		() => new Set(singleSelect ? defaultSelected.slice(0, 1) : defaultSelected),
-	);
 
 	const svgRef = useRef<SVGSVGElement>(null);
 
@@ -146,8 +154,9 @@ export const Odontogram: FC<OdontogramProps> = ({
 				return;
 			}
 
-			setSelected((previous) => {
-				const updated = new Set(previous);
+			setInternalSelected((prev) => {
+				const current = selectedProp ?? prev;
+				const updated = new Set(current);
 
 				if (singleSelect) {
 					if (updated.has(id)) {
@@ -161,10 +170,10 @@ export const Odontogram: FC<OdontogramProps> = ({
 				}
 
 				onChange?.(Array.from(updated).map(buildToothDetail));
-				return updated;
+				return selectedProp ? prev : updated;
 			});
 		},
-		[onChange, readOnly, buildToothDetail, singleSelect],
+		[onChange, readOnly, buildToothDetail, singleSelect, selectedProp],
 	);
 
 	const handleKeyDown = useCallback(
@@ -257,6 +266,7 @@ export const Odontogram: FC<OdontogramProps> = ({
 		return map;
 	}, [teethConditions]);
 
+
 	/**
 	 * Render teeth
 	 */
@@ -280,13 +290,13 @@ export const Odontogram: FC<OdontogramProps> = ({
 						onHover={
 							showTooltip
 								? (currentId, event) =>
-										handleHover(currentId, event, tooltip.placement)
+									handleHover(currentId, event, tooltip.placement)
 								: undefined
 						}
 						onFocus={
 							showTooltip
 								? (currentId, event) =>
-										handleHover(currentId, event, tooltip.placement)
+									handleHover(currentId, event, tooltip.placement)
 								: undefined
 						}
 						onLeave={showTooltip ? handleLeave : undefined}

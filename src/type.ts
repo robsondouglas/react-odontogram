@@ -92,6 +92,7 @@ export interface OdontogramProps {
 	showLabels?: boolean;
 	layout?: "circle" | "square";
 	styles?: CSSProperties;
+	selected?: Set<string>
 }
 
 export type ToothConditionGroup = {

@@ -1,0 +1,12 @@
+{
+    "name": "ODONTOGRAM",
+    "image": "node:20",
+    "postCreateCommand": "npm i",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "AmazonWebServices.amazon-q-vscode"
+            ]
+        }
+    }
+}
