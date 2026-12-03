@@ -4,7 +4,6 @@ import {
 	type FC,
 	type KeyboardEvent,
 	useCallback,
-	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -55,16 +54,14 @@ export const Odontogram: FC<OdontogramProps> = ({
 	defaultSelected = [],
 	selected: selectedProp,
 }) => {
-	const [internalSelected, setInternalSelected] = useState<Set<string>>(
-		() => {
-			const initial = selectedProp ?? defaultSelected;
-			if (singleSelect) {
-				const first = [...initial][0];
-				return first ? new Set([first]) : new Set<string>();
-			}
-			return new Set(initial);
-		},
-	);
+	const [internalSelected, setInternalSelected] = useState<Set<string>>(() => {
+		const initial = selectedProp ?? defaultSelected;
+		if (singleSelect) {
+			const first = [...initial][0];
+			return first ? new Set([first]) : new Set<string>();
+		}
+		return new Set(initial);
+	});
 	const selected = selectedProp ?? internalSelected;
 
 	/**
@@ -116,16 +113,15 @@ export const Odontogram: FC<OdontogramProps> = ({
 	const themeColors =
 		theme === "dark"
 			? {
-				"--dark-blue": "#aab6ff",
-				"--base-blue": "#d0d5f6",
-				"--light-blue": "#5361e6",
-			}
+					"--dark-blue": "#aab6ff",
+					"--base-blue": "#d0d5f6",
+					"--light-blue": "#5361e6",
+				}
 			: {
-				"--dark-blue": "#3e5edc",
-				"--base-blue": "#8a98be",
-				"--light-blue": "#c6ccf8",
-			};
-
+					"--dark-blue": "#3e5edc",
+					"--base-blue": "#8a98be",
+					"--light-blue": "#c6ccf8",
+				};
 
 	const svgRef = useRef<SVGSVGElement>(null);
 
@@ -266,7 +262,6 @@ export const Odontogram: FC<OdontogramProps> = ({
 		return map;
 	}, [teethConditions]);
 
-
 	/**
 	 * Render teeth
 	 */
@@ -290,13 +285,13 @@ export const Odontogram: FC<OdontogramProps> = ({
 						onHover={
 							showTooltip
 								? (currentId, event) =>
-									handleHover(currentId, event, tooltip.placement)
+										handleHover(currentId, event, tooltip.placement)
 								: undefined
 						}
 						onFocus={
 							showTooltip
 								? (currentId, event) =>
-									handleHover(currentId, event, tooltip.placement)
+										handleHover(currentId, event, tooltip.placement)
 								: undefined
 						}
 						onLeave={showTooltip ? handleLeave : undefined}
